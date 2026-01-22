@@ -1,0 +1,78 @@
+{% extends 'dosen/base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-lg-8 offset-lg-2">
+        <h1 class="mb-4">{{ title }}</h1>
+
+        <div class="card">
+            <div class="card-body">
+                {% if pesan %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ pesan }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.npm.id_for_label }}" class="form-label">
+                                <i class="bi bi-hash"></i> NPM <span class="text-danger">*</span>
+                            </label>
+                            {{ form.npm }}
+                            {% if form.npm.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.npm.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.nama.id_for_label }}" class="form-label">
+                                <i class="bi bi-person"></i> Nama <span class="text-danger">*</span>
+                            </label>
+                            {{ form.nama }}
+                            {% if form.nama.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.nama.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">
+                                <i class="bi bi-envelope"></i> Email <span class="text-danger">*</span>
+                            </label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.email.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.nomor_hp.id_for_label }}" class="form-label">
+                                <i class="bi bi-telephone"></i> Nomor HP
+                            </label>
+                            {{ form.nomor_hp }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Simpan
+                        </button>
+                        <a href="{% url 'mahasiswa:mahasiswa_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Batal
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

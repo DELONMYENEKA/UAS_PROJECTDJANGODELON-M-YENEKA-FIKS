@@ -1,0 +1,112 @@
+{% extends 'dosen/base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <div class="mb-4">
+            <a href="{% url 'dosen:dosen_list' %}" class="btn btn-secondary mb-3">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </div>
+
+        <!-- Dosen Info -->
+        <div class="card mb-4">
+            <div class="card-header bg-custom text-white">
+                <h3 class="mb-0" style="color: black !important;">
+                    <i class="bi bi-person-check"></i> Informasi Dosen
+                </h3>
+            </div>
+            <div class="card-body" style="color: black;">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Nama:</strong> {{ dosen.nama }}</p>
+                        <p><strong>NIDN:</strong> {{ dosen.nidn|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Fakultas:</strong> {{ dosen.fakultas|default:"-" }}</p>
+                        <p><strong>Homebase:</strong> {{ dosen.homebase|default:"-" }}</p>
+                        <p><strong>Email:</strong> 
+                            {% if dosen.email %}
+                                <a href="mailto:{{ dosen.email }}">{{ dosen.email }}</a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Nomor HP:</strong> {{ dosen.nomor_hp|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Dibuat:</strong> {{ dosen.created_at|date:"d M Y H:i" }}</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <p><strong>Alamat:</strong> {{ dosen.alamat|default:"-" }}</p>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{% url 'dosen:dosen_edit' dosen.id %}" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                    <a href="{% url 'dosen:dosen_delete' dosen.id %}" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Hapus
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Matakuliah yang Diampu -->
+        <div class="card">
+            <div class="card-header bg-custom text-white">
+                <h3 class="mb-0" style="color: black !important;">
+                    <i class="bi bi-book-fill"></i> Matakuliah yang Diampu ({{ total_matakuliah }})
+                </h3>
+            </div>
+            <div class="card-body" style="color: black;">
+                {% if matakuliah_list %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>No</th>
+                                    <th>Kode MK</th>
+                                    <th>Nama Matakuliah</th>
+                                    <th>SKS</th>
+                                    <th>Semester</th>
+                                    <th>Jumlah Mahasiswa</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for matakuliah in matakuliah_list %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td><strong>{{ matakuliah.kode_mk }}</strong></td>
+                                        <td>{{ matakuliah.nama_mk }}</td>
+                                        <td><span class="badge bg-info">{{ matakuliah.sks }} SKS</span></td>
+                                        <td><span class="badge bg-warning">Sem {{ matakuliah.semester }}</span></td>
+                                        <td><span class="badge bg-success">{{ matakuliah.mahasiswa_set.count }}</span></td>
+                                        <td>
+                                            <a href="{% url 'matakuliah:matakuliah_detail' matakuliah.id %}" class="btn btn-sm btn-info">
+                                                <i class="bi bi-eye"></i> Detail
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info" role="alert">
+                        <i class="bi bi-info-circle"></i> Dosen belum mengampu matakuliah apapun.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

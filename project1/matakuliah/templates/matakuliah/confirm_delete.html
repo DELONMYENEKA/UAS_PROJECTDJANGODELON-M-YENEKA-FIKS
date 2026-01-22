@@ -1,0 +1,52 @@
+{% extends 'dosen/base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h4 class="mb-0"><i class="bi bi-exclamation-triangle"></i> {{ title }}</h4>
+                        <div class="card-desc">Tindakan ini akan menghapus data matakuliah secara permanen.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning d-flex align-items-start" role="alert">
+                    <i class="bi bi-exclamation-circle me-2" style="font-size:1.3rem; margin-top:3px;"></i>
+                    <div>
+                        <div>Apakah Anda yakin ingin menghapus matakuliah <strong>{{ matakuliah.nama_mk }}</strong> (<strong>{{ matakuliah.kode_mk }}</strong>)?</div>
+                        <small class="text-muted">Tindakan ini tidak dapat dibatalkan dan akan mengosongkan hubungan ke mahasiswa.</small>
+                    </div>
+                </div>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr><th class="w-25">Kode</th><td>{{ matakuliah.kode_mk }}</td></tr>
+                            <tr><th>Nama</th><td>{{ matakuliah.nama_mk }}</td></tr>
+                            <tr><th>SKS</th><td>{{ matakuliah.sks }}</td></tr>
+                            <tr><th>Semester</th><td>{{ matakuliah.semester }}</td></tr>
+                            <tr><th>Dosen</th><td>{{ matakuliah.dosen_mk.nama|default:"-" }}</td></tr>
+                            <tr><th>Terdaftar</th><td>{{ matakuliah.mahasiswa_set.count }} mahasiswa</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-lg btn-danger">
+                            <i class="bi bi-trash"></i> Ya, Hapus
+                        </button>
+                    </form>
+                    <a href="{% url 'matakuliah:matakuliah_list' %}" class="btn btn-lg btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Batal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

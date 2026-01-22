@@ -1,0 +1,551 @@
+{% extends 'dosen/base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <div class="jumbotron bg-light p-5 rounded-lg m-1">
+            <h1 class="display-4">
+                <i class="bi bi-house"></i> Selamat Datang
+            </h1>
+            <p class="lead">Sistem Manajemen Data Mahasiswa dan Dosen</p>
+            <hr class="my-4">
+            <p>Kelola data mahasiswa dan dosen dengan mudah melalui aplikasi ini.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Page styles for nicer charts and cards -->
+<style>
+    :root{
+        --primary: #667eea;
+        --accent: #4facfe;
+        --muted: #6c757d;
+    }
+    .stat-card{ background: linear-gradient(90deg,var(--primary),var(--accent)); color:#fff; padding:12px; }
+    .stat-card h3{ font-size:1.8rem; margin:0; }
+    .stat-value{ font-size:1.8rem; font-weight:700; }
+    .stat-label{ font-size:0.9rem; opacity:0.92 }
+    .chart-card .card-header{ background: linear-gradient(90deg,var(--primary),#764ba2); color:#fff; }
+    .card{ transition: transform .18s ease, box-shadow .18s ease; }
+    .card:hover{ transform: translateY(-6px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+    .chart-canvas{ width:100%; height:320px; }
+    .chart-medium{ width:100%; height:280px; }
+    .chart-small{ width:100%; height:220px; }
+    .card .card-body{ background: linear-gradient(180deg,#fff,#fbfbff); }
+    .card-header .bi{ margin-right:6px; }
+    .card-desc{ font-size:0.9rem; color:var(--muted); margin-top:4px; }
+    .no-data{ display:none; align-items:center; justify-content:center; position:absolute; inset:0; background:rgba(255,255,255,0.85); color:#666; font-weight:600; border-radius:6px; }
+    .chart-area{ position:relative; min-height:120px; }
+    @media (max-width: 768px){ .chart-canvas{ height:260px; } .chart-medium{ height:220px; } }
+</style>
+
+<!-- Quick Access Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="bi bi-people" style="font-size: 3rem; color: #667eea;"></i>
+                </div>
+                <h5 class="card-title">Data Mahasiswa</h5>
+                <p class="card-text">Kelola informasi dan data-data mahasiswa dengan lengkap.</p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a href="{% url 'mahasiswa:mahasiswa_list' %}" class="btn btn-custom btn-sm">
+                        <i class="bi bi-list-ul"></i> Lihat Daftar
+                    </a>
+                    <a href="{% url 'mahasiswa:mahasiswa_input' %}" class="btn btn-success btn-sm">
+                        <i class="bi bi-plus-lg"></i> Tambah
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="bi bi-person-check" style="font-size: 3rem; color: #28a745;"></i>
+                </div>
+                <h5 class="card-title">Data Dosen</h5>
+                <p class="card-text">Kelola informasi dan data-data dosen secara terstruktur.</p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a href="{% url 'dosen:dosen_list' %}" class="btn btn-custom btn-sm">
+                        <i class="bi bi-list-ul"></i> Lihat Daftar
+                    </a>
+                    <a href="{% url 'dosen:dosen_input' %}" class="btn btn-success btn-sm">
+                        <i class="bi bi-plus-lg"></i> Tambah
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="bi bi-book" style="font-size: 3rem; color: #ff6b6b;"></i>
+                </div>
+                <h5 class="card-title">Data Matakuliah</h5>
+                <p class="card-text">Kelola informasi matakuliah dan penugasan dosen pengampu.</p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a href="{% url 'matakuliah:matakuliah_list' %}" class="btn btn-custom btn-sm">
+                        <i class="bi bi-list-ul"></i> Lihat Daftar
+                    </a>
+                    <a href="{% url 'matakuliah:matakuliah_input' %}" class="btn btn-success btn-sm">
+                        <i class="bi bi-plus-lg"></i> Tambah
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h3>{{ total_mahasiswa }}</h3>
+                <p>Total Mahasiswa</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h3>{{ total_dosen }}</h3>
+                <p>Total Dosen</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h3>{{ total_matakuliah }}</h3>
+                <p>Total Matakuliah</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h3>✓</h3>
+                <p>Sistem Aktif</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Grafik Statistik Section -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-3">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Distribusi Matakuliah</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="matakuliahChart" class="chart-canvas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-3">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Matakuliah per Semester</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="semesterChart" class="chart-medium"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Dosen Chart -->
+<div class="row mb-4">
+    <div class="col-lg-12 mb-3">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Top 5 Dosen (Berdasarkan Jumlah Matakuliah)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="dosenChart" class="chart-canvas"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Charts: SKS, Fakultas, Assigned/Unassigned, Top Matakuliah -->
+<div class="row mb-4">
+    <div class="col-lg-6 mb-3">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-grid-1x2-fill"></i> Distribusi SKS</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="sksChart" class="chart-medium"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-3">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-building"></i> Dosen per Fakultas</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="fakultasChart" class="chart-medium"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-4 mb-3">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-pie-chart-fill"></i> Matakuliah: Assigned vs Unassigned</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="assignedChart" class="chart-small"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8 mb-3">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-award"></i> Top 5 Matakuliah (Berdasarkan Jumlah Mahasiswa)</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="topMatkulChart" class="chart-canvas"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Info Section -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informasi Sistem</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6 class="fw-bold">Fitur Utama:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle text-success"></i> Manajemen Data Mahasiswa</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Manajemen Data Dosen</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Manajemen Matakuliah</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="fw-bold">Integrasi Data:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle text-success"></i> Penugasan Dosen ke Matakuliah</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Pendaftaran Mahasiswa per Matakuliah</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Manajemen Nilai Mahasiswa</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="fw-bold">Operasi Dasar:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle text-success"></i> Tambah Data (Create)</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Lihat Data (Read)</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Ubah Data (Update)</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Hapus Data (Delete)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Load Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+<script>
+    // Data dari context Django
+    const matakuliahLabels = {{ matakuliah_labels|safe }};
+    const matakuliahCounts = {{ matakuliah_counts|safe }};
+    const semesterLabels = {{ semester_labels|safe }};
+    const semesterCounts = {{ semester_counts|safe }};
+    const dosenLabels = {{ dosen_labels|safe }};
+    const dosenCounts = {{ dosen_counts|safe }};
+    const sksLabels = {{ sks_labels|safe }};
+    const sksCounts = {{ sks_counts|safe }};
+    const fakultasLabels = {{ fakultas_labels|safe }};
+    const fakultasCounts = {{ fakultas_counts|safe }};
+    const assignedCount = {{ assigned_count|safe }};
+    const unassignedCount = {{ unassigned_count|safe }};
+    const topMatkulLabels = {{ top_matkul_labels|safe }};
+    const topMatkulCounts = {{ top_matkul_counts|safe }};
+
+    // Palet warna
+    const colors = [
+        '#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe',
+        '#43e97b', '#fa709a', '#fee140', '#30cfd0', '#330867'
+    ];
+
+    // Register plugin untuk menampilkan nilai di atas bar/doughnut
+    Chart.register(ChartDataLabels);
+
+    // Helper: buat gradient untuk sebuah chart
+    function createGradient(ctx, colorStart, colorEnd) {
+        const g = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
+        g.addColorStop(0, colorStart);
+        g.addColorStop(1, colorEnd);
+        return g;
+    }
+
+    // --------------------
+    // Chart 1: Matakuliah (Bar dengan gradient & datalabels)
+    // --------------------
+    const matakuliahCtx = document.getElementById('matakuliahChart').getContext('2d');
+    const matakuGradient = createGradient(matakuliahCtx, '#667eea', '#4facfe');
+    new Chart(matakuliahCtx, {
+        type: 'bar',
+        data: {
+            labels: matakuliahLabels,
+            datasets: [{
+                label: 'Jumlah Mahasiswa',
+                data: matakuliahCounts,
+                backgroundColor: matakuliahLabels.map((_, i) => colors[i % colors.length]),
+                borderColor: matakuliahLabels.map((_, i) => colors[i % colors.length]),
+                borderWidth: 0,
+                borderRadius: 8,
+                maxBarThickness: 48
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    enabled: true,
+                    callbacks: {
+                        label: (ctx) => `${ctx.dataset.label}: ${ctx.formattedValue}`
+                    }
+                },
+                datalabels: {
+                    color: '#fff',
+                    anchor: 'end',
+                    align: 'end',
+                    formatter: (value) => value,
+                    font: { weight: '600' }
+                }
+            },
+            layout: { padding: { top: 6, right: 6, left: 6, bottom: 6 } },
+            scales: {
+                x: { grid: { display: false } },
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            },
+            animation: { duration: 800, easing: 'easeOutQuart' }
+        }
+    });
+
+    // --------------------
+    // Chart 4: SKS Distribution (Doughnut)
+    // --------------------
+    const sksCtx = document.getElementById('sksChart').getContext('2d');
+    new Chart(sksCtx, {
+        type: 'doughnut',
+        data: {
+            labels: sksLabels,
+            datasets: [{
+                data: sksCounts,
+                backgroundColor: sksLabels.map((_, i) => colors[i % colors.length]),
+                borderColor: '#fff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '55%',
+            plugins: {
+                legend: { position: 'bottom' },
+                datalabels: {
+                    color: '#222',
+                    formatter: (v) => v,
+                    font: { weight: '600' }
+                }
+            },
+            animation: { duration: 700 }
+        }
+    });
+
+    // --------------------
+    // Chart 5: Dosen per Fakultas (Bar)
+    // --------------------
+    const fakultasCtx = document.getElementById('fakultasChart').getContext('2d');
+    new Chart(fakultasCtx, {
+        type: 'bar',
+        data: {
+            labels: fakultasLabels,
+            datasets: [{
+                label: 'Jumlah Dosen',
+                data: fakultasCounts,
+                backgroundColor: fakultasLabels.map((_, i) => colors[i % colors.length]),
+                borderWidth: 0,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, datalabels: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { ticks: { autoSkip: false } } },
+            animation: { duration: 700 }
+        }
+    });
+
+    // --------------------
+    // Chart 6: Assigned vs Unassigned Matakuliah (Pie)
+    // --------------------
+    const assignedCtx = document.getElementById('assignedChart').getContext('2d');
+    new Chart(assignedCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Assigned', 'Unassigned'],
+            datasets: [{
+                data: [assignedCount, unassignedCount],
+                backgroundColor: ['#43e97b', '#ff6b6b'],
+                borderColor: '#fff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' },
+                datalabels: {
+                    color: '#fff',
+                    formatter: (value, ctx) => {
+                        const total = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                        return `${value} (${total ? Math.round(value / total * 100) : 0}%)`;
+                    }
+                }
+            },
+            animation: { duration: 700 }
+        }
+    });
+
+    // --------------------
+    // Chart 7: Top 5 Matakuliah (Horizontal bar)
+    // --------------------
+    const topCtx = document.getElementById('topMatkulChart').getContext('2d');
+    new Chart(topCtx, {
+        type: 'bar',
+        data: {
+            labels: topMatkulLabels,
+            datasets: [{
+                label: 'Jumlah Mahasiswa',
+                data: topMatkulCounts,
+                backgroundColor: createGradient(topCtx, '#4facfe', '#667eea'),
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, datalabels: { color: '#fff', anchor: 'end', align: 'end' } },
+            scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false } } },
+            animation: { duration: 800 }
+        }
+    });
+
+    // --------------------
+    // Chart 2: Semester (Doughnut with cutout & labels)
+    // --------------------
+    const semesterCtx = document.getElementById('semesterChart').getContext('2d');
+    new Chart(semesterCtx, {
+        type: 'doughnut',
+        data: {
+            labels: semesterLabels,
+            datasets: [{
+                data: semesterCounts,
+                backgroundColor: semesterLabels.map((_, i) => colors[i % colors.length]),
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '60%',
+            plugins: {
+                legend: { position: 'bottom' },
+                datalabels: {
+                    color: '#222',
+                    formatter: (value, ctx) => {
+                        const total = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                        const pct = total ? (value / total * 100).toFixed(0) + '%' : '';
+                        return `${value} (${pct})`;
+                    },
+                    font: { weight: '600' }
+                },
+                tooltip: { enabled: true }
+            },
+            animation: { duration: 900, easing: 'easeOutBack' }
+        }
+    });
+
+    // --------------------
+    // Chart 3: Dosen (Horizontal bar using indexAxis: 'y')
+    // --------------------
+    const dosenCtx = document.getElementById('dosenChart').getContext('2d');
+    new Chart(dosenCtx, {
+        type: 'bar',
+        data: {
+            labels: dosenLabels,
+            datasets: [{
+                label: 'Jumlah Matakuliah',
+                data: dosenCounts,
+                backgroundColor: createGradient(dosenCtx, '#667eea', '#764ba2'),
+                borderColor: '#fff',
+                borderWidth: 0,
+                borderRadius: 8,
+                barPercentage: 0.7
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                datalabels: {
+                    color: '#fff',
+                    anchor: 'end',
+                    align: 'end',
+                    formatter: (v) => v,
+                    font: { weight: '700' }
+                },
+                tooltip: { enabled: true }
+            },
+            scales: {
+                x: { beginAtZero: true, ticks: { precision: 0 } },
+                y: { grid: { display: false } }
+            },
+            animation: { duration: 800, easing: 'easeOutCubic' }
+        }
+    });
+</script>
+
+{% endblock %}

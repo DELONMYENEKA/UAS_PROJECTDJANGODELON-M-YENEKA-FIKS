@@ -1,0 +1,148 @@
+{% extends 'dosen/base.html' %}
+
+{% block content %}
+<div class="row mb-4 matakuliah-form">
+    <style>
+        /* Lokal: pastikan teks pada form matakuliah berwarna hitam */
+        .matakuliah-form .form-label,
+        .matakuliah-form .card-desc,
+        .matakuliah-form .form-text,
+        .matakuliah-form .list-group-item,
+        .matakuliah-form .text-muted { color: #000 !important; }
+
+        .matakuliah-form input,
+        .matakuliah-form select,
+        .matakuliah-form textarea,
+        .matakuliah-form .form-control,
+        .matakuliah-form .form-select { color: #000 !important; }
+
+        .matakuliah-form .form-text { color: #222 !important; }
+        .matakuliah-form .input-group-text { background: #f1f5f9; border-right:0; }
+        .matakuliah-form .form-control { border-left:0; }
+        /* Pastikan judul form terlihat hitam */
+        .matakuliah-form .card-header h4,
+        .matakuliah-form .card-header .card-desc { color: #000 !important; }
+    </style>
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card">
+            <div class="card-header bg-custom text-white d-flex align-items-center justify-content-between">
+                <div>
+                    <h4 class="mb-0"><i class="bi bi-book-fill"></i> {{ title }}</h4>
+                    <div class="card-desc">Isi data matakuliah. Field bertanda <span class="text-danger">*</span> wajib diisi.</div>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" novalidate id="matakuliah-form">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                        <div class="alert alert-danger" role="alert">
+                            <strong>Periksa kembali input:</strong>
+                            <ul class="mb-0">
+                                {% for field, errs in form.errors.items %}
+                                    <li>{{ field }}: {{ errs|join:", " }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.kode_mk.id_for_label }}" class="form-label">Kode Matakuliah <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-tag-fill"></i></span>
+                                {{ form.kode_mk }}
+                            </div>
+                            <div class="form-text">Contoh: MK-001 atau ALGO101 — gunakan kode unik tanpa spasi.</div>
+                            {% if form.kode_mk.errors %}
+                                <div class="text-danger small mt-1">{{ form.kode_mk.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.sks.id_for_label }}" class="form-label">SKS <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-calculator-fill"></i></span>
+                                {{ form.sks }}
+                            </div>
+                            <div class="form-text">Masukkan nilai numerik (mis. 2 atau 3).</div>
+                            {% if form.sks.errors %}
+                                <div class="text-danger small mt-1">{{ form.sks.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.nama_mk.id_for_label }}" class="form-label">Nama Matakuliah <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-journal-text"></i></span>
+                            {{ form.nama_mk }}
+                        </div>
+                        <div class="form-text">Nama lengkap matakuliah, mis. "Algoritma dan Struktur Data".</div>
+                        {% if form.nama_mk.errors %}
+                            <div class="text-danger small mt-1">{{ form.nama_mk.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.semester.id_for_label }}" class="form-label">Semester <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-calendar-week-fill"></i></span>
+                                {{ form.semester }}
+                            </div>
+                            <div class="form-text">Nomor semester (angka), digunakan untuk pengelompokan kurikulum.</div>
+                            {% if form.semester.errors %}
+                                <div class="text-danger small mt-1">{{ form.semester.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.dosen_mk.id_for_label }}" class="form-label">Dosen Pengampu</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person-badge-fill"></i></span>
+                                {{ form.dosen_mk }}
+                            </div>
+                            <div class="form-text">Pilih dosen pengampu jika sudah ada; bisa dikosongkan.</div>
+                            {% if form.dosen_mk.errors %}
+                                <div class="text-danger small mt-1">{{ form.dosen_mk.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.mahasiswa.id_for_label }}" class="form-label">Mahasiswa yang Mengambil Matakuliah</label>
+                        <div class="border rounded p-2" style="max-height: 260px; overflow-y: auto;">
+                            {% if form.mahasiswa %}
+                                <div class="list-group list-group-flush">
+                                    {{ form.mahasiswa }}
+                                </div>
+                            {% else %}
+                                <p class="text-muted mb-0">Tidak ada mahasiswa tersedia</p>
+                            {% endif %}
+                        </div>
+                        <div class="form-text">Centang mahasiswa yang mengambil matakuliah ini.</div>
+                        {% if form.mahasiswa.errors %}
+                            <div class="text-danger small mt-1">{{ form.mahasiswa.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-lg btn-custom">
+                            <i class="bi bi-check2"></i> Simpan Data
+                        </button>
+                        <a href="{% url 'matakuliah:matakuliah_list' %}" class="btn btn-lg btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i> Batal
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
